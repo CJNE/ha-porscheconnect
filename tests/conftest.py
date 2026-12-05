@@ -28,6 +28,9 @@ MOCK_VEHICLE_DATA = {
         "status": "NOT_CHARGING",
         "targetDateTimeWithOffset": None,
     },
+    "CHARGING_PROFILES": {
+        "list": [{"id": 4, "isEnabled": True, "minSoc": 25, "name": "Home"}]
+    },
     "CHARGING_RATE": {"chargingRate-kph": 0, "chargingPowerkW": 0},
     "HVAC_SUMMARY": {
         "type": "CLIMATIZER",
