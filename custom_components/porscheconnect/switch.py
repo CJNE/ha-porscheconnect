@@ -18,6 +18,12 @@ from . import (
     PorscheConnectDataUpdateCoordinator,
 )
 from .const import DOMAIN
+from .departures import (
+    CHARGING_OPTION_MANUAL,
+    CHARGING_OPTION_OFF,
+    PorscheDepartureEntity,
+    departure_entities,
+)
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -52,7 +58,7 @@ async def async_setup_entry(
         config_entry.entry_id
     ]
 
-    entities: list[PorscheSwitch] = []
+    entities: list[SwitchEntity] = []
     entity_registry = er.async_get(hass)
 
     for vehicle in coordinator.vehicles:
@@ -68,6 +74,16 @@ async def async_setup_entry(
                 if description.is_available(vehicle)
             ],
         )
+    entities.extend(
+        departure_entities(
+            coordinator,
+            [
+                PorscheDepartureSwitch,
+                PorscheDepartureScheduledChargingSwitch,
+                PorscheDepartureClimatisationSwitch,
+            ],
+        )
+    )
     async_add_entities(entities)
 
 
@@ -109,3 +125,117 @@ class PorscheSwitch(PorscheBaseEntity, SwitchEntity):
             raise HomeAssistantError(ex) from ex
 
         self.coordinator.async_update_listeners()
+
+
+class PorscheDepartureSwitch(PorscheDepartureEntity, SwitchEntity):
+    """Enable or disable a departure timer."""
+
+    def __init__(
+        self,
+        coordinator: PorscheConnectDataUpdateCoordinator,
+        vehicle: PorscheVehicle,
+        departure_id: int,
+    ) -> None:
+        """Initialise the switch."""
+        super().__init__(coordinator, vehicle, departure_id, "enabled")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return True if the departure timer is enabled."""
+        if (departure := self.departure) is None:
+            return None
+        return departure.get("isEnabled") is True
+
+    async def async_turn_on(self, **_kwargs: object) -> None:
+        """Enable the departure timer."""
+        await self._async_update({"isEnabled": True})
+
+    async def async_turn_off(self, **_kwargs: object) -> None:
+        """Disable the departure timer."""
+        await self._async_update({"isEnabled": False})
+
+
+class PorscheDepartureScheduledChargingSwitch(PorscheDepartureEntity, SwitchEntity):
+    """Turn scheduled charging (preferred charging times) on or off."""
+
+    def __init__(
+        self,
+        coordinator: PorscheConnectDataUpdateCoordinator,
+        vehicle: PorscheVehicle,
+        departure_id: int,
+    ) -> None:
+        """Initialise the switch."""
+        super().__init__(coordinator, vehicle, departure_id, "scheduled_charging")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return True if the departure charges within its preferred times."""
+        if (departure := self.departure) is None:
+            return None
+        return departure.get("chargingOption") == CHARGING_OPTION_MANUAL
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        """Add the charging window to the departure attributes."""
+        attributes = super().extra_state_attributes
+        if attributes is not None:
+            times = self._charging_times()
+            attributes["charging_start"] = times.get("start")
+            attributes["charging_end"] = times.get("end")
+        return attributes
+
+    async def async_turn_on(self, **_kwargs: object) -> None:
+        """Charge within the preferred charging times."""
+        times = self._charging_times()
+        if not (times.get("start") and times.get("end")):
+            msg = (
+                f"Set the scheduled charging start and end for departure "
+                f"{self.departure_id} before turning scheduled charging on"
+            )
+            raise HomeAssistantError(msg)
+        await self._async_update(
+            {
+                "chargingOption": CHARGING_OPTION_MANUAL,
+                "preferredChargingTimes": times,
+            }
+        )
+
+    async def async_turn_off(self, **_kwargs: object) -> None:
+        """Turn charging off for the departure."""
+        # Remember the window so turning back on restores it.
+        self._charging_times()
+        await self._async_update(
+            {"chargingOption": CHARGING_OPTION_OFF, "preferredChargingTimes": None}
+        )
+
+
+class PorscheDepartureClimatisationSwitch(PorscheDepartureEntity, SwitchEntity):
+    """Pre-climatise the cabin for a departure.
+
+    The departure uses the vehicle's shared climatisation target temperature;
+    the API has no per-departure temperature or seat zones.
+    """
+
+    def __init__(
+        self,
+        coordinator: PorscheConnectDataUpdateCoordinator,
+        vehicle: PorscheVehicle,
+        departure_id: int,
+    ) -> None:
+        """Initialise the switch."""
+        super().__init__(coordinator, vehicle, departure_id, "climatisation")
+
+    @property
+    def is_on(self) -> bool | None:
+        """Return True if the departure pre-climatises the cabin."""
+        if (departure := self.departure) is None:
+            return None
+        return departure.get("isClimatizationEnabled") is True
+
+    async def async_turn_on(self, **_kwargs: object) -> None:
+        """Enable pre-climatisation for the departure."""
+        await self._async_update({"isClimatizationEnabled": True})
+
+    async def async_turn_off(self, **_kwargs: object) -> None:
+        """Disable pre-climatisation for the departure."""
+        await self._async_update({"isClimatizationEnabled": False})

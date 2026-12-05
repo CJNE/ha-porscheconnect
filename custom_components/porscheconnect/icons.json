@@ -31,6 +31,33 @@
           "on": "mdi:ev-station",
           "off": "mdi:ev-station"
         }
+      },
+      "departure_enabled": {
+        "default": "mdi:clock-outline",
+        "state": {
+          "off": "mdi:clock-remove-outline"
+        }
+      },
+      "departure_climatisation": {
+        "default": "mdi:air-conditioner",
+        "state": {
+          "off": "mdi:snowflake-off"
+        }
+      },
+      "departure_scheduled_charging": {
+        "default": "mdi:ev-plug-type1",
+        "state": {
+          "on": "mdi:calendar-clock",
+          "off": "mdi:calendar-remove"
+        }
+      }
+    },
+    "time": {
+      "departure_scheduled_charging_start": {
+        "default": "mdi:clock-start"
+      },
+      "departure_scheduled_charging_end": {
+        "default": "mdi:clock-end"
       }
     }
   }

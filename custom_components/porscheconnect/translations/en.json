@@ -119,7 +119,14 @@
             }
         },
         "switch": {
-            "direct_charging": {"name": "Direct charging"}
+            "direct_charging": {"name": "Direct charging"},
+            "departure_enabled": {"name": "Departure {departure}"},
+            "departure_scheduled_charging": {"name": "Departure {departure} scheduled charging"},
+            "departure_climatisation": {"name": "Departure {departure} climatisation"}
+        },
+        "time": {
+            "departure_scheduled_charging_start": {"name": "Departure {departure} charging start"},
+            "departure_scheduled_charging_end": {"name": "Departure {departure} charging end"}
         }
     },
     "services": {
