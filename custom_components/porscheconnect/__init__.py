@@ -120,6 +120,10 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator):
         """Initialise the controller."""
         self.controller = controller
         self.vehicles = []
+        # Last known scheduled charging window per (vin, departure id). The API
+        # drops preferredChargingTimes when charging is turned off, so it is
+        # kept here to be restored when scheduled charging is turned back on.
+        self.departure_charging_times: dict[tuple[str, int], dict[str, str]] = {}
         self.hass = hass
         self.config_entry = config_entry
 

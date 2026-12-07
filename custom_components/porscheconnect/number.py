@@ -28,6 +28,19 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
+def _supports_target_soc(vehicle: PorscheVehicle) -> bool:
+    """Return True if the vehicle can change its target state of charge.
+
+    pyporscheconnectapi sets it with CHARGING_SETTINGS_EDIT on vehicles with
+    departure timers and with CHARGING_PROFILES_EDIT otherwise. Vehicles that
+    support neither (e.g. Cayenne E3 E-Hybrid) do not report the matching
+    measurement, and the API rejects the command.
+    """
+    if "DEPARTURES" in vehicle.data:
+        return "CHARGING_SETTINGS" in vehicle.data
+    return "CHARGING_PROFILES" in vehicle.data
+
+
 @dataclass(frozen=True, kw_only=True)
 class PorscheNumberEntityDescription(NumberEntityDescription):
     """Describes a Porsche number entity."""
@@ -42,7 +55,11 @@ NUMBER_TYPES: list[PorscheNumberEntityDescription] = [
         key="target_soc",
         translation_key="target_soc",
         device_class=NumberDeviceClass.BATTERY,
-        is_available=lambda v: v.has_electric_drivetrain and v.has_remote_services,
+        is_available=lambda v: (
+            v.has_electric_drivetrain
+            and v.has_remote_services
+            and _supports_target_soc(v)
+        ),
         native_max_value=100.0,
         native_min_value=25.0,
         native_unit_of_measurement="%",

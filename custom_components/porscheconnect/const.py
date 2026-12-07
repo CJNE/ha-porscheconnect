@@ -26,6 +26,7 @@ PLATFORMS = [
     "lock",
     "image",
     "climate",
+    "time",
 ]
 
 STARTUP_MESSAGE = f"""
