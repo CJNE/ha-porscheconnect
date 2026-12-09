@@ -49,7 +49,7 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
     """Remote climatisation of a vehicle, as a thermostat."""
 
     _attr_translation_key = "climatisation"
-    _attr_temperature_unit = UnitOfTemperature.CELSIUS
+    _attr_native_temperature_unit = UnitOfTemperature.CELSIUS
     _attr_supported_features = (
         ClimateEntityFeature.TARGET_TEMPERATURE
         | ClimateEntityFeature.TURN_ON
@@ -79,10 +79,12 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
         # While running, the vehicle reports the temperature in use. While off,
         # keep the value chosen in Home Assistant for the next start.
         reported = self.vehicle.climatisation_target_temperature
-        if reported is not None and (running or self._attr_target_temperature is None):
-            self._attr_target_temperature = reported
-        elif self._attr_target_temperature is None:
-            self._attr_target_temperature = DEFAULT_TEMPERATURE
+        if reported is not None and (
+            running or self._attr_native_target_temperature is None
+        ):
+            self._attr_native_target_temperature = reported
+        elif self._attr_native_target_temperature is None:
+            self._attr_native_target_temperature = DEFAULT_TEMPERATURE
         super()._handle_coordinator_update()
 
     async def async_turn_on(self) -> None:
@@ -101,7 +103,7 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
         """Set the target temperature, and apply it if climatisation is running."""
         if (temperature := kwargs.get(ATTR_TEMPERATURE)) is None:
             return
-        self._attr_target_temperature = temperature
+        self._attr_native_target_temperature = temperature
         if self.vehicle.remote_climatise_on:
             await self._async_climatise(turn_on=True)
         else:
@@ -116,7 +118,7 @@ class PorscheClimate(PorscheBaseEntity, ClimateEntity):
                 running = self.vehicle.remote_climatise_on
                 seats = (self.vehicle.seat_heating or {}) if running else {}
                 await self.vehicle.remote_services.climatise_on(
-                    target_temperature=self._attr_target_temperature + KELVIN_OFFSET,
+                    target_temperature=self._attr_native_target_temperature + KELVIN_OFFSET,
                     front_left=seats.get("frontLeft", False),
                     front_right=seats.get("frontRight", False),
                     rear_left=seats.get("rearLeft", False),
