@@ -4,6 +4,7 @@ import asyncio
 import copy
 import logging
 import operator
+from collections import defaultdict
 from datetime import timedelta
 from functools import reduce
 
@@ -120,6 +121,8 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator):
         """Initialise the controller."""
         self.controller = controller
         self.vehicles = []
+        # One lock per VIN: a departure edit sends the vehicle's full list.
+        self.departure_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self.hass = hass
         self.config_entry = config_entry
 

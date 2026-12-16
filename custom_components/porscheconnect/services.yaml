@@ -39,3 +39,83 @@ climatisation_start:
       default: false
       selector:
         boolean:
+set_departure:
+  fields:
+    vehicle:
+      required: true
+      selector:
+        device:
+          integration: porscheconnect
+    departure_id:
+      example: 1
+      required: false
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box
+    enabled:
+      example: true
+      required: false
+      selector:
+        boolean:
+    departure_time:
+      example: "2026-12-16 07:30:00"
+      required: false
+      selector:
+        datetime:
+    repeat_on:
+      example: "[monday, tuesday, wednesday, thursday, friday]"
+      required: false
+      selector:
+        select:
+          multiple: true
+          translation_key: weekday
+          options:
+            - monday
+            - tuesday
+            - wednesday
+            - thursday
+            - friday
+            - saturday
+            - sunday
+    charging:
+      example: preferred_times
+      required: false
+      selector:
+        select:
+          translation_key: charging
+          options:
+            - "off"
+            - optimized
+            - preferred_times
+    charging_start:
+      example: "23:00"
+      required: false
+      selector:
+        time:
+    charging_end:
+      example: "06:00"
+      required: false
+      selector:
+        time:
+    climatisation:
+      example: true
+      required: false
+      selector:
+        boolean:
+remove_departure:
+  fields:
+    vehicle:
+      required: true
+      selector:
+        device:
+          integration: porscheconnect
+    departure_id:
+      example: 1
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 99
+          mode: box

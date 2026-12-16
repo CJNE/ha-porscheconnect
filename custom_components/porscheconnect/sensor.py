@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -22,13 +23,21 @@ from homeassistant.const import (
     UnitOfTime,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.util import dt as dt_util
 from pyporscheconnectapi.vehicle import PorscheVehicle
 
 from . import DOMAIN as PORSCHE_DOMAIN
 from . import (
     PorscheBaseEntity,
     PorscheConnectDataUpdateCoordinator,
+)
+from .departures import (
+    charging_option,
+    get_departure,
+    get_departures,
+    has_departures,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -285,6 +294,48 @@ async def async_setup_entry(
     ]
 
     async_add_entities(entities)
+    _setup_departure_sensors(hass, config_entry, coordinator, async_add_entities)
+
+
+def _departure_unique_id(vin: str, departure_id: int) -> str:
+    return f"{vin}-departure_{departure_id}"
+
+
+def _setup_departure_sensors(
+    hass: HomeAssistant,
+    config_entry: ConfigEntry,
+    coordinator: PorscheConnectDataUpdateCoordinator,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Keep one sensor per departure timer, as departures come and go."""
+    known: dict[str, set[int]] = {}
+
+    @callback
+    def _sync_departures() -> None:
+        registry = er.async_get(hass)
+        new_entities: list[PorscheDepartureSensor] = []
+        for vehicle in coordinator.vehicles:
+            if not has_departures(vehicle):
+                continue
+            ids = {d["id"] for d in get_departures(vehicle) if d.get("id") is not None}
+            seen = known.get(vehicle.vin, set())
+            new_entities.extend(
+                PorscheDepartureSensor(coordinator, vehicle, departure_id)
+                for departure_id in sorted(ids - seen)
+            )
+            for departure_id in seen - ids:
+                if entity_id := registry.async_get_entity_id(
+                    "sensor",
+                    PORSCHE_DOMAIN,
+                    _departure_unique_id(vehicle.vin, departure_id),
+                ):
+                    registry.async_remove(entity_id)
+            known[vehicle.vin] = ids
+        if new_entities:
+            async_add_entities(new_entities)
+
+    _sync_departures()
+    config_entry.async_on_unload(coordinator.async_add_listener(_sync_departures))
 
 
 class PorscheSensor(PorscheBaseEntity, SensorEntity):
@@ -328,3 +379,54 @@ class PorscheSensor(PorscheBaseEntity, SensorEntity):
 
         self._attr_native_value = state
         super()._handle_coordinator_update()
+
+
+class PorscheDepartureSensor(PorscheBaseEntity, SensorEntity):
+    """Next departure time of a departure timer, with its settings."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_translation_key = "departure"
+
+    def __init__(
+        self,
+        coordinator: PorscheConnectDataUpdateCoordinator,
+        vehicle: PorscheVehicle,
+        departure_id: int,
+    ) -> None:
+        """Initialise the sensor."""
+        super().__init__(coordinator, vehicle)
+        self.departure_id = departure_id
+        self._attr_unique_id = _departure_unique_id(vehicle.vin, departure_id)
+        self._attr_translation_placeholders = {"departure": str(departure_id)}
+
+    @property
+    def available(self) -> bool:
+        """Return True while the departure exists on the vehicle."""
+        return (
+            super().available
+            and get_departure(self.vehicle, self.departure_id) is not None
+        )
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        """Read the departure from the vehicle data."""
+        departure = get_departure(self.vehicle, self.departure_id) or {}
+        trigger = departure.get("triggerDateTimeWithOffset")
+        self._attr_native_value = dt_util.parse_datetime(trigger) if trigger else None
+        self._attr_extra_state_attributes = _departure_attributes(
+            self.departure_id, departure
+        )
+        super()._handle_coordinator_update()
+
+
+def _departure_attributes(departure_id: int, departure: dict) -> dict[str, Any]:
+    times = departure.get("preferredChargingTimes") or {}
+    return {
+        "departure_id": departure_id,
+        "enabled": departure.get("isEnabled") is True,
+        "repeat_on": [day.lower() for day in departure.get("repeatOn") or []],
+        "charging": charging_option(departure),
+        "charging_start": times.get("start"),
+        "charging_end": times.get("end"),
+        "climatisation": departure.get("isClimatizationEnabled") is True,
+    }

@@ -32,6 +32,19 @@
           "off": "mdi:ev-station"
         }
       }
+    },
+    "sensor": {
+      "departure": {
+        "default": "mdi:car-clock"
+      }
+    }
+  },
+  "services": {
+    "set_departure": {
+      "service": "mdi:calendar-clock"
+    },
+    "remove_departure": {
+      "service": "mdi:calendar-remove"
     }
   }
 }

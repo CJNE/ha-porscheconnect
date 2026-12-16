@@ -58,6 +58,7 @@
             "top_view": {"name": "View from above"}
         },
         "sensor": {
+            "departure": {"name": "Departure {departure}"},
             "last_updated": {"name": "Last updated"},
             "vin": { "name": "VIN" },
             "model_year": { "name": "Model year" },
@@ -151,6 +152,82 @@
                     "name": "Seat heating rear right",
                     "description": "If rear right seat heater should be activated (default off)"
                 }
+            }
+        },
+        "set_departure": {
+            "name": "Set departure",
+            "description": "Adds a departure timer, or changes one. Fields that are left out keep their current value.",
+            "fields": {
+                "vehicle": {
+                    "name": "Vehicle",
+                    "description": "The vehicle the departure timer belongs to."
+                },
+                "departure_id": {
+                    "name": "Departure ID",
+                    "description": "The departure timer to change (as in the departure sensor). Leave out to add a new departure."
+                },
+                "enabled": {
+                    "name": "Enabled",
+                    "description": "Whether the departure timer is active."
+                },
+                "departure_time": {
+                    "name": "Departure time",
+                    "description": "Date and time of the (next) departure."
+                },
+                "repeat_on": {
+                    "name": "Repeat on",
+                    "description": "Days the departure repeats on. An empty list makes it a single departure."
+                },
+                "charging": {
+                    "name": "Charging",
+                    "description": "Off, optimized charging, or charging within the preferred charging times."
+                },
+                "charging_start": {
+                    "name": "Charging start",
+                    "description": "Start of the preferred charging times."
+                },
+                "charging_end": {
+                    "name": "Charging end",
+                    "description": "End of the preferred charging times."
+                },
+                "climatisation": {
+                    "name": "Climatisation",
+                    "description": "Whether to pre-climatise the cabin for the departure."
+                }
+            }
+        },
+        "remove_departure": {
+            "name": "Remove departure",
+            "description": "Removes a departure timer.",
+            "fields": {
+                "vehicle": {
+                    "name": "Vehicle",
+                    "description": "The vehicle the departure timer belongs to."
+                },
+                "departure_id": {
+                    "name": "Departure ID",
+                    "description": "The departure timer to remove."
+                }
+            }
+        }
+    },
+    "selector": {
+        "charging": {
+            "options": {
+                "off": "Off",
+                "optimized": "Optimized",
+                "preferred_times": "Preferred charging times"
+            }
+        },
+        "weekday": {
+            "options": {
+                "monday": "Monday",
+                "tuesday": "Tuesday",
+                "wednesday": "Wednesday",
+                "thursday": "Thursday",
+                "friday": "Friday",
+                "saturday": "Saturday",
+                "sunday": "Sunday"
             }
         }
     }

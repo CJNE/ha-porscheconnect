@@ -88,6 +88,7 @@
             "top_view": {"name": "Vy ovanifrån"}
         },
         "sensor": {
+            "departure": {"name": "Avresa {departure}"},
             "charging_power": {
                 "name": "Laddeffekt"
             },
@@ -171,6 +172,82 @@
                     "name": "Sätesvärme höger bak",
                     "description": "Om sätesvärmde höger bak ska aktiveras (standardvärde av)"
                 }
+            }
+        },
+        "set_departure": {
+            "name": "Ställ in avresa",
+            "description": "Lägger till en avresetimer eller ändrar en. Fält som utelämnas behåller sitt nuvarande värde.",
+            "fields": {
+                "vehicle": {
+                    "name": "Fordon",
+                    "description": "Det fordon som avresetimern tillhör."
+                },
+                "departure_id": {
+                    "name": "Avrese-ID",
+                    "description": "Den avresetimer som ska ändras (som i avresesensorn). Utelämna för att lägga till en ny avresa."
+                },
+                "enabled": {
+                    "name": "Aktiverad",
+                    "description": "Om avresetimern är aktiv."
+                },
+                "departure_time": {
+                    "name": "Avresetid",
+                    "description": "Datum och tid för (nästa) avresa."
+                },
+                "repeat_on": {
+                    "name": "Upprepa",
+                    "description": "Dagar då avresan upprepas. En tom lista gör den till en enstaka avresa."
+                },
+                "charging": {
+                    "name": "Laddning",
+                    "description": "Av, optimerad laddning eller laddning inom de föredragna laddningstiderna."
+                },
+                "charging_start": {
+                    "name": "Laddningsstart",
+                    "description": "Början på de föredragna laddningstiderna."
+                },
+                "charging_end": {
+                    "name": "Laddningsslut",
+                    "description": "Slutet på de föredragna laddningstiderna."
+                },
+                "climatisation": {
+                    "name": "Klimatisering",
+                    "description": "Om kupén ska förklimatiseras inför avresan."
+                }
+            }
+        },
+        "remove_departure": {
+            "name": "Ta bort avresa",
+            "description": "Tar bort en avresetimer.",
+            "fields": {
+                "vehicle": {
+                    "name": "Fordon",
+                    "description": "Det fordon som avresetimern tillhör."
+                },
+                "departure_id": {
+                    "name": "Avrese-ID",
+                    "description": "Den avresetimer som ska tas bort."
+                }
+            }
+        }
+    },
+    "selector": {
+        "charging": {
+            "options": {
+                "off": "Av",
+                "optimized": "Optimerad",
+                "preferred_times": "Föredragna laddningstider"
+            }
+        },
+        "weekday": {
+            "options": {
+                "monday": "Måndag",
+                "tuesday": "Tisdag",
+                "wednesday": "Onsdag",
+                "thursday": "Torsdag",
+                "friday": "Fredag",
+                "saturday": "Lördag",
+                "sunday": "Söndag"
             }
         }
     }
