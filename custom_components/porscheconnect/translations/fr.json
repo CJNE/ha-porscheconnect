@@ -58,6 +58,7 @@
             "top_view": {"name": "Vue de dessus"}
         },
         "sensor": {
+            "departure": {"name": "Départ {departure}"},
             "vin": {"name": "Numéro de châssis (VIN)"},
             "model_year": {"name": "Année-modèle"},
             "main_service_range": {"name": "Prochain entretien dans"},
@@ -150,6 +151,82 @@
                     "name": "Chauffage siège arrière droit",
                     "description": "Active le chauffage du siège arrière droit (désactivé par défaut)"
                 }
+            }
+        },
+        "set_departure": {
+            "name": "Définir un départ",
+            "description": "Ajoute une minuterie de départ ou en modifie une. Les champs omis conservent leur valeur actuelle.",
+            "fields": {
+                "vehicle": {
+                    "name": "Véhicule",
+                    "description": "Le véhicule auquel appartient la minuterie de départ."
+                },
+                "departure_id": {
+                    "name": "ID du départ",
+                    "description": "La minuterie de départ à modifier (comme dans le capteur de départ). Laisser vide pour ajouter un nouveau départ."
+                },
+                "enabled": {
+                    "name": "Activé",
+                    "description": "Si la minuterie de départ est active."
+                },
+                "departure_time": {
+                    "name": "Heure de départ",
+                    "description": "Date et heure du (prochain) départ."
+                },
+                "repeat_on": {
+                    "name": "Répéter le",
+                    "description": "Jours de répétition du départ. Une liste vide en fait un départ unique."
+                },
+                "charging": {
+                    "name": "Charge",
+                    "description": "Désactivée, charge optimisée ou charge pendant les heures de charge préférées."
+                },
+                "charging_start": {
+                    "name": "Début de charge",
+                    "description": "Début des heures de charge préférées."
+                },
+                "charging_end": {
+                    "name": "Fin de charge",
+                    "description": "Fin des heures de charge préférées."
+                },
+                "climatisation": {
+                    "name": "Climatisation",
+                    "description": "Si l'habitacle doit être préclimatisé pour le départ."
+                }
+            }
+        },
+        "remove_departure": {
+            "name": "Supprimer un départ",
+            "description": "Supprime une minuterie de départ.",
+            "fields": {
+                "vehicle": {
+                    "name": "Véhicule",
+                    "description": "Le véhicule auquel appartient la minuterie de départ."
+                },
+                "departure_id": {
+                    "name": "ID du départ",
+                    "description": "La minuterie de départ à supprimer."
+                }
+            }
+        }
+    },
+    "selector": {
+        "charging": {
+            "options": {
+                "off": "Désactivée",
+                "optimized": "Optimisée",
+                "preferred_times": "Heures de charge préférées"
+            }
+        },
+        "weekday": {
+            "options": {
+                "monday": "Lundi",
+                "tuesday": "Mardi",
+                "wednesday": "Mercredi",
+                "thursday": "Jeudi",
+                "friday": "Vendredi",
+                "saturday": "Samedi",
+                "sunday": "Dimanche"
             }
         }
     }

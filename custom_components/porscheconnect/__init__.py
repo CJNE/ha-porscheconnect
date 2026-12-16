@@ -4,6 +4,7 @@ import asyncio
 import copy
 import logging
 import operator
+from collections import defaultdict
 from datetime import timedelta
 from functools import reduce
 
@@ -120,10 +121,8 @@ class PorscheConnectDataUpdateCoordinator(DataUpdateCoordinator):
         """Initialise the controller."""
         self.controller = controller
         self.vehicles = []
-        # Last known scheduled charging window per (vin, departure id). The API
-        # drops preferredChargingTimes when charging is turned off, so it is
-        # kept here to be restored when scheduled charging is turned back on.
-        self.departure_charging_times: dict[tuple[str, int], dict[str, str]] = {}
+        # One lock per VIN: a departure edit sends the vehicle's full list.
+        self.departure_locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self.hass = hass
         self.config_entry = config_entry
 
