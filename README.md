@@ -79,6 +79,11 @@ parked, sleeping vehicle may legitimately stop reporting.
 
 <!---->
 
+## Releasing
+
+See [the release guide](.github/RELEASING.md) for dependency updates and
+validated GitHub/HACS releases from a manifest version bump.
+
 ## Contributions are welcome!
 
 If you want to contribute to this please read the [Contribution guidelines](https://github.com/CJNE/ha-porscheconnect/blob/main/CONTRIBUTING.md)

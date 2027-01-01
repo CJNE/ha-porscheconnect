@@ -13,9 +13,9 @@ Github is used to host code, to track issues and feature requests, as well as ac
 
 Pull requests are the best way to propose changes to the codebase.
 
-1. Fork the repo and create your branch from `master`.
+1. Fork the repo and create your branch from `main`.
 2. If you've changed something, update the documentation.
-3. Make sure your code lints (using black).
+3. Make sure your code lints and is formatted (using Ruff).
 4. Test you contribution.
 5. Issue that pull request!
 
@@ -44,8 +44,8 @@ People _love_ thorough bug reports. I'm not even kidding.
 
 ## Use a Consistent Coding Style
 
-Use [black](https://github.com/ambv/black) and [prettier](https://prettier.io/)
-to make sure the code follows the style.
+Use [Ruff](https://docs.astral.sh/ruff/) to check Python linting and formatting.
+CI and pre-commit use the same pinned version.
 
 Or use the `pre-commit` settings implemented in this repository
 (see deicated section below).
@@ -68,8 +68,8 @@ and you are encouraged to add new ones.
 You can run the tests using the following commands from the root folder:
 
 ```bash
-# Create a virtual environment
-python3 -m venv venv
+# Create a virtual environment using the same Python as CI
+python3.14 -m venv venv
 source venv/bin/activate
 # Install requirements
 pip install -r requirements_test.txt
@@ -99,6 +99,12 @@ You can run the tests on all repository file with the command:
 ```console
 $ pre-commit run --all-files
 ```
+
+## Dependency updates and releases
+
+Keep the `pyporscheconnectapi` pin identical in the integration manifest and
+`requirements_test.txt`. See [the release guide](.github/RELEASING.md) for the
+isolated release-helper tests and the manifest-driven release process.
 
 ## License
 
