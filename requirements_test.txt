@@ -1,2 +1,5 @@
 pytest-homeassistant-custom-component==0.13.375
-pyporscheconnectapi==0.2.11
+# This test plugin mocks habluetooth.util.recover_adapter, removed in newer releases.
+# Test-only pin: do not add it to the integration manifest.
+habluetooth==7.0.0
+pyporscheconnectapi==0.2.12
